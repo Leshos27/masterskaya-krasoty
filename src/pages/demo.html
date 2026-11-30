@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+{{> head}}
+</head>
+<body class="page-legal">
+{{> sprite}}
+{{> header}}
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Презентация</span>
+      <h1 class="page-title">Сайт и онлайн-запись <em class="gold-text">в работе</em></h1>
+      <p class="lead" style="margin-top:18px">Это рабочий макет сайта салона «{{name}}» с подключённой онлайн-записью <b>ClickTak</b>.
+        Всё можно трогать: запишитесь как клиент — и через секунду увидите эту запись в панели администратора.</p>
+      <p class="demo-note">Демо-режим: салон, мастера и клиенты вымышленные, записи хранятся только в этом браузере и никуда не отправляются.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:10px">
+    <div class="container">
+      <div class="demo-cards">
+        <article class="demo-card">
+          <span class="demo-card__num">I</span>
+          <h2 class="demo-card__title">Сайт салона</h2>
+          <p>Услуги, прайс-календарь, журнал статей, контакты и карта. Кнопки «Записаться» по всему сайту открывают онлайн-запись.</p>
+          <a class="btn" href="index.html">Открыть сайт<svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+        <article class="demo-card">
+          <span class="demo-card__num">II</span>
+          <h2 class="demo-card__title">Запись глазами клиента</h2>
+          <p>Услуга → мастер → свободное время → имя и телефон. Видны цена и длительность, занятое время недоступно.</p>
+          <button class="btn btn--gold" type="button" data-book><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Записаться как клиент</button>
+        </article>
+        <article class="demo-card">
+          <span class="demo-card__num">III</span>
+          <h2 class="demo-card__title">Панель администратора</h2>
+          <p>Журнал записей по мастерам, заявки, клиенты, статистика. Вход — кнопка «{{name}}» в блоке «Демо-доступы».</p>
+          <a class="btn" href="{{ct_admin}}" target="_blank" rel="noopener">Открыть панель<svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </article>
+      </div>
+
+      <div class="demo-grid">
+        <div>
+          <span class="eyebrow">Сценарий показа · 5 минут</span>
+          <ol class="demo-steps">
+            <li><b>Сайт.</b> Пролистайте главную: услуги, перекидной прайс-календарь, журнал статей, контакты.</li>
+            <li><b>Запись.</b> Нажмите «Записаться», выберите услугу, мастера и время, введите любое имя и телефон.</li>
+            <li><b>Панель.</b> Откройте панель администратора → «Журнал»: новая запись уже стоит у мастера, с меткой «Новый клиент».</li>
+            <li><b>Работа администратора.</b> Подтвердите запись, перенесите её, откройте карточку клиента с историей визитов.</li>
+            <li><b>Рост.</b> «Статистика» — выручка и откуда пришли клиенты; «Карты и ссылки» — QR-код и ссылки для Яндекс Карт, 2ГИС и ВКонтакте.</li>
+          </ol>
+        </div>
+        <div>
+          <span class="eyebrow">Что получает салон</span>
+          <ul class="demo-list">
+            <li>Сайт с прайсом, статьями и SEO для поиска «салон красоты Реутов»</li>
+            <li>Запись 24/7 по реальным свободным окнам мастеров — без звонков и переписок</li>
+            <li>Напоминания клиентам в Telegram за сутки и за 2 часа — меньше неявок</li>
+            <li>Клиент сам переносит и отменяет запись — окно освобождается для других</li>
+            <li>Журнал мастеров, база клиентов, статистика и средний чек</li>
+            <li>Уведомления администратору в Telegram с кнопками «Подтвердить / Отменить»</li>
+            <li>Запись прямо из Яндекс Карт, 2ГИС, ВКонтакте и по QR-коду на ресепшене</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="demo-reset"><button class="btn btn--sm" type="button" data-demo-reset>Сбросить демо-данные</button>
+        <span class="muted">Удалит пробные записи в этом браузере и вернёт демо к исходному виду.</span></p>
+    </div>
+  </section>
+</main>
+{{> footer}}
+{{> overlays}}
+<script>
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('[data-demo-reset]')) return;
+  try { Object.keys(localStorage).filter(function (k) { return k.indexOf('okoshko.') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (err) {}
+  location.reload();
+});
+</script>
+</body>
+</html>

@@ -404,16 +404,86 @@ def write(rel, content):
 
 
 def clicktak():
-    """Настройки ClickTak, если онлайн-запись подключена (задан адрес сервера и имя салона)."""
+    """Настройки ClickTak, если онлайн-запись подключена (задан адрес и имя салона).
+
+    url — адрес сервера ClickTak (https://...) или, для презентации без сервера, папка
+    с демо-версией ClickTak внутри сайта (например "clicktak", вместе с "demo": true).
+    """
     ct = SITE.get("clicktak") or {}
     url = str(ct.get("url") or "").strip().rstrip("/")
     business = str(ct.get("business") or "").strip()
     if not url or not business:
         return None
-    if not url.startswith("https://") and not url.startswith("http://localhost"):
+    demo = bool(ct.get("demo"))
+    if demo:
+        if "://" in url or url.startswith("/"):
+            sys.exit("clicktak.demo: url должен быть папкой внутри сайта, например \"clicktak\"")
+    elif not url.startswith("https://") and not url.startswith("http://localhost"):
         sys.exit("clicktak.url в content/site.json должен начинаться с https://")
     services = {k: int(v) for k, v in (ct.get("services") or {}).items() if v}
-    return {"url": url, "business": business, "color": ct.get("color") or "#c9a45c", "services": services}
+    out = {"url": url, "business": business, "color": ct.get("color") or "#c9a45c", "services": services}
+    if demo:
+        out["demo"] = True
+        out["app"] = f"{url}/index.html#"  # в демо-версии адрес страницы — после #
+    return out
+
+
+def write_clicktak_demo():
+    """Демо-версия ClickTak внутри сайта: данные салона (услуги, цены, мастера) для презентации."""
+    ct = clicktak()
+    if not ct or not ct.get("demo"):
+        return
+    folder = OUT / ct["url"]
+    index = folder / "index.html"
+    if not index.exists():
+        sys.exit(f"Нет демо-версии ClickTak: {index.relative_to(ROOT)}. Как её собрать — README, раздел «Презентация».")
+    cfg = SITE["clicktak"]
+    services, idx_by_cat, i = [], {}, 0
+    for c in CATS:
+        for sv in c["services"]:
+            services.append({"category": c["title"], "name": sv["name"], "price": sv["price"],
+                             "price_from": bool(sv.get("from")), "duration": sv["duration"]})
+            idx_by_cat.setdefault(c["id"], []).append(i)
+            i += 1
+    staff = [{"name": m["name"], "position": m["position"],
+              "services": [j for cat in m.get("categories", []) for j in idx_by_cat.get(cat, [])]}
+             for m in cfg.get("demo_staff") or []]
+    day = [[SITE["open"], SITE["close"]]]
+    preset = {
+        "id": ct["business"],
+        "only": True,
+        "businesses": [{
+            "slug": ct["business"],
+            "name": SITE["name"],
+            "category": "hair",
+            "description": "Салон красоты и велнес-кабинет в Реутове: стрижки и окрашивание, маникюр и педикюр, "
+                           "массаж, гирудотерапия, хиджама и косметология. Выберите мастера и удобное время — "
+                           "новых клиентов администратор подтверждает звонком.",
+            "phone": SITE["phone_href"],
+            "address": f"{SITE['city']}, {SITE['street']}",
+            "lat": 55.7587, "lon": 37.8576,
+            "email": "salon@demo.ru",
+            "owner": "Администратор салона",
+            "color": ct["color"],
+            "schedule": {d: day for d in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")},
+            "settings": {"staff_label": "Мастер", "staff_choice": True, "slot_step": 15,
+                         "booking_note": f"Ждём вас по адресу: {SITE['address_short']}. Приходите за 5 минут до начала."},
+            "services": services,
+            "staff": staff or None,
+        }],
+    }
+    js = ("/* Сгенерировано build.py из content/site.json и content/services.json — не редактируйте вручную.\n"
+          "   Демо-данные салона для демо-версии ClickTak (презентация без сервера). */\n"
+          f"window.CLICKTAK_DEMO_PRESET = {json.dumps(preset, ensure_ascii=False)};\n")
+    write(f"{ct['url']}/preset.js", js)
+    html_ = index.read_text("utf-8")
+    tag = '<script src="preset.js"></script>'
+    if tag not in html_:
+        m = re.search(r"<meta charset[^>]*>", html_, re.I)
+        at = m.end() if m else html_.index("<head>") + len("<head>")
+        html_ = f"{html_[:at]}\n    {tag}{html_[at:]}"
+        index.write_text(html_, "utf-8")
+        print(f"  ✓ {ct['url']}/index.html (подключены данные салона)")
 
 
 def write_data_js():
@@ -477,6 +547,18 @@ def build_pages():
                description="Политика обработки персональных данных салона красоты «Мастерская красоты», Реутов.",
                canonical=f"{DOMAIN}/privacy.html")
     write("privacy.html", render((SRC / "pages" / "privacy.html").read_text("utf-8"), ctx))
+
+    # презентация (только в демо-режиме ClickTak): как показать сайт и запись клиенту
+    ct = clicktak()
+    if ct and ct.get("demo"):
+        ctx = base_ctx("")
+        ctx.update(title="Презентация — сайт и онлайн-запись «Мастерской красоты»", og_title="Сайт и онлайн-запись в работе",
+                   description="Демонстрация сайта салона «Мастерская красоты» с онлайн-записью ClickTak.",
+                   canonical=f"{DOMAIN}/demo.html", robots="noindex, nofollow",
+                   ct_admin=esc(f"{ct['app']}/admin/login"))
+        write("demo.html", render((SRC / "pages" / "demo.html").read_text("utf-8"), ctx))
+    elif (OUT / "demo.html").exists():
+        (OUT / "demo.html").unlink()
 
     # 404 (абсолютные пути — страница может открываться по любому адресу)
     ctx = base_ctx("/")
@@ -588,6 +670,7 @@ def build_seo_files():
 if __name__ == "__main__":
     print("Сборка «Мастерской красоты»…")
     write_data_js()
+    write_clicktak_demo()
     VERSION = compute_version()
     build_pages()
     build_seo_files()

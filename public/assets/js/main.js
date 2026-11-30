@@ -908,8 +908,14 @@
   /* ---------------- онлайн-запись через ClickTak ----------------
      Если в content/site.json задан clicktak.url, запись идёт в ClickTak: реальные свободные окна,
      журнал администратора, напоминания клиенту. Иначе работает встроенная форма сайта (ниже). */
-  const CT = SITE.clicktak && SITE.clicktak.url && SITE.clicktak.business ? SITE.clicktak : null;
-  const ctBookUrl = (service) => CT && `${CT.url}/b/${encodeURIComponent(CT.business)}/book?src=site&embed=1&theme=dark${service ? `&service=${service}` : ''}`;
+  const CT = SITE.clicktak && SITE.clicktak.url && SITE.clicktak.business ? { ...SITE.clicktak } : null;
+  if (CT) {
+    // url может быть папкой внутри сайта (демо-версия ClickTak для презентации)
+    const abs = (u) => new URL(u, SITE.root || location.href).href;
+    CT.url = abs(`${CT.url}/`).replace(/\/$/, '');
+    CT.app = CT.app ? abs(CT.app) : CT.url;
+  }
+  const ctBookUrl = (service) => CT && `${CT.app}/b/${encodeURIComponent(CT.business)}/book?src=site&embed=1&theme=dark${service ? `&service=${service}` : ''}`;
 
   function clickTakWidget() {
     if (!CT) return;
@@ -920,6 +926,7 @@
     s.dataset.theme = 'dark';
     s.dataset.color = CT.color || '#c9a45c';
     s.dataset.button = 'false';
+    if (CT.app !== CT.url) s.dataset.app = CT.app;
     document.body.appendChild(s);
   }
 

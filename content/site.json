@@ -24,11 +24,21 @@
   "booking_endpoint": "api/send.php",
   "demo": true,
   "clicktak": {
-    "url": "",
+    "url": "clicktak",
     "business": "masterskaya-krasoty",
     "color": "#c9a45c",
-    "services": { "hair": null, "manicure": null, "pedicure": null, "massage": null, "hirudo": null, "hijama": null, "cosmetology": null }
+    "demo": true,
+    "services": { "hair": null, "manicure": null, "pedicure": null, "massage": null, "hirudo": null, "hijama": null, "cosmetology": null },
+    "demo_staff": [
+      { "name": "Екатерина", "position": "Топ-стилист", "categories": ["hair"] },
+      { "name": "Алина", "position": "Колорист", "categories": ["hair"] },
+      { "name": "Ольга", "position": "Мастер маникюра и педикюра", "categories": ["manicure", "pedicure"] },
+      { "name": "Дарья", "position": "Мастер маникюра", "categories": ["manicure"] },
+      { "name": "Игорь", "position": "Массажист", "categories": ["massage"] },
+      { "name": "Наталья Сергеевна", "position": "Врач-гирудотерапевт", "categories": ["hirudo", "hijama"] },
+      { "name": "Виктория", "position": "Косметолог", "categories": ["cosmetology"] }
+    ]
   },
-  "_clicktak_note": "Онлайн-запись через ClickTak. url — адрес сервера ClickTak (например https://clicktak.ru), business — короткое имя салона в ClickTak. Пока url пустой, работает встроенная форма сайта. services — номер услуги ClickTak для каждого раздела (кнопка «Записаться» у раздела сразу откроет эту услугу); null — клиент выберет услугу сам.",
+  "_clicktak_note": "Онлайн-запись через ClickTak. url — адрес сервера ClickTak (например https://clicktak.ru); для презентации без сервера — \"clicktak\" и demo: true (демо-версия ClickTak в папке public/clicktak, данные хранятся в браузере, demo_staff — вымышленные мастера). На боевом сервере уберите demo и demo_staff. business — короткое имя салона в ClickTak. Пока url пустой, работает встроенная форма сайта. services — номер услуги ClickTak для каждого раздела (кнопка «Записаться» у раздела сразу откроет эту услугу); null — клиент выберет услугу сам.",
   "_demo_note": "true = заявки не отправляются на сервер (режим предпросмотра). На хостинге с PHP поставьте false и заполните public/api/config.php"
 }
