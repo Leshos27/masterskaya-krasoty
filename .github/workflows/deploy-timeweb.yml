@@ -59,6 +59,16 @@ jobs:
             **/.git*/**
             api/config.php
 
+      - name: Образец сайта ветклиники → папка vet/ на демо-домене
+        if: steps.cfg.outputs.skip != 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.TIMEWEB_FTP_HOST }}
+          username: ${{ secrets.TIMEWEB_FTP_USER }}
+          password: ${{ secrets.TIMEWEB_FTP_PASSWORD }}
+          local-dir: ./showcase/vet/
+          server-dir: ${{ steps.cfg.outputs.root }}vet/
+
       - name: Запрет индексации всего демо-домена (robots.txt в корне)
         if: steps.cfg.outputs.skip != 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
