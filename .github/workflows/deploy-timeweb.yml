@@ -46,12 +46,13 @@ jobs:
         run: python3 build.py
 
       - name: Сайт клиента → папка на демо-домене
-        if: steps.cfg.outputs.skip != 'true'
+        if: ${{ !cancelled() && steps.cfg.outputs.skip != 'true' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.TIMEWEB_FTP_HOST }}
           username: ${{ secrets.TIMEWEB_FTP_USER }}
           password: ${{ secrets.TIMEWEB_FTP_PASSWORD }}
+          timeout: 120000
           local-dir: ./public/
           server-dir: ${{ steps.cfg.outputs.root }}${{ env.FOLDER }}/
           exclude: |
@@ -60,22 +61,24 @@ jobs:
             api/config.php
 
       - name: Образец сайта ветклиники → папка vet/ на демо-домене
-        if: steps.cfg.outputs.skip != 'true'
+        if: ${{ !cancelled() && steps.cfg.outputs.skip != 'true' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.TIMEWEB_FTP_HOST }}
           username: ${{ secrets.TIMEWEB_FTP_USER }}
           password: ${{ secrets.TIMEWEB_FTP_PASSWORD }}
+          timeout: 120000
           local-dir: ./showcase/vet/
           server-dir: ${{ steps.cfg.outputs.root }}vet/
 
       - name: Запрет индексации всего демо-домена (robots.txt в корне)
-        if: steps.cfg.outputs.skip != 'true'
+        if: ${{ !cancelled() && steps.cfg.outputs.skip != 'true' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.TIMEWEB_FTP_HOST }}
           username: ${{ secrets.TIMEWEB_FTP_USER }}
           password: ${{ secrets.TIMEWEB_FTP_PASSWORD }}
+          timeout: 120000
           local-dir: ./deploy/showcase-root/
           server-dir: ${{ steps.cfg.outputs.root }}
           state-name: .ftp-deploy-root-state.json
